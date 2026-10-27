@@ -41,9 +41,13 @@ export class App {
     '/becas': 'Becas',
     '/eventos': 'Eventos',
     '/eventos/reporte': 'Reporte de Inscripciones',
+    '/tienda': 'Tienda',
+    '/tienda/gestion': 'Gestionar Tienda',
+    '/pedidos': 'Pedidos',
     '/alumno/home': 'Mi Resumen',
     '/alumno/eventos': 'Eventos',
     '/alumno/pagos': 'Mis Pagos',
+    '/alumno/pedidos': 'Mis Pedidos',
     '/alumno/comprobantes': 'Mis Comprobantes',
   };
 
@@ -60,7 +64,12 @@ export class App {
           navEnd.urlAfterRedirects || navEnd.url,
         );
         this.showLayout.set(!isAuth);
-        this.pageTitle.set(this.pageTitles[navEnd.urlAfterRedirects || navEnd.url] || 'Inicio');
+        const url = navEnd.urlAfterRedirects || navEnd.url;
+        const ruta = url.split('?')[0];
+        const titulo =
+          this.pageTitles[ruta] ||
+          (ruta.startsWith('/tienda/') ? 'Detalle del Producto' : 'Inicio');
+        this.pageTitle.set(titulo);
         this.sidebarOpen.set(false);
         this.loadingService.hide();
       });

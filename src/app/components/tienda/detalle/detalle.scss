@@ -1,0 +1,309 @@
+@use '../tienda-shared' as *;
+
+.volver-btn {
+  margin-bottom: 1rem;
+}
+
+.volver-tienda {
+  margin-top: 1rem;
+  display: inline-flex;
+}
+
+.detalle-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 2rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-primary);
+  border-radius: 18px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.detalle-imagen {
+  background: var(--bg-input);
+  border: 1px solid var(--border-secondary);
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+}
+
+.detalle-imagen-vacia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.detalle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.detalle-etiquetas {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.inactivo-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  background: var(--bg-input);
+  color: var(--text-muted);
+}
+
+.detalle-nombre {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--text-page-title);
+}
+
+.detalle-precio {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--success-text);
+  font-variant-numeric: tabular-nums;
+
+  span {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+}
+
+.detalle-descripcion {
+  border-top: 1px solid var(--border-primary);
+  padding-top: 0.75rem;
+
+  h2 {
+    margin: 0 0 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .sin-descripcion {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+}
+
+.detalle-datos {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.75rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+}
+
+.dato {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+
+  dt {
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-primary);
+    text-align: right;
+  }
+}
+
+.detalle-compra {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.btn-pedido {
+  width: 100%;
+  justify-content: center;
+}
+
+.pedido-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+// --- Modal de pedido ---
+
+.pedido-producto {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+}
+
+.pedido-thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  border: 1px solid var(--border-secondary);
+  background: var(--bg-card);
+  object-fit: cover;
+}
+
+.pedido-thumb-vacia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.pedido-producto-info {
+  min-width: 0;
+}
+
+.pedido-nombre {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.pedido-precio {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.cantidad-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  .btn {
+    flex: none;
+    width: 38px;
+    justify-content: center;
+  }
+
+  input {
+    width: 80px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.metodo-pago {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  background: var(--bg-input);
+  cursor: pointer;
+
+  input[type='radio'] {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0.1rem 0 0;
+    padding: 0;
+    accent-color: var(--primary);
+  }
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  strong {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  small {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+}
+
+.pedido-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-primary);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+
+  strong {
+    font-size: 1.15rem;
+    color: var(--success-text);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (max-width: 860px) {
+  .detalle-card {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 1rem;
+  }
+
+  .detalle-imagen {
+    aspect-ratio: 4 / 3;
+  }
+
+  .detalle-nombre {
+    font-size: 1.35rem;
+  }
+
+  .detalle-precio {
+    font-size: 1.5rem;
+  }
+}

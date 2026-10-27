@@ -9,6 +9,7 @@ import { SolicitudReembolso } from '../models/reembolso.model';
 import { MiQrAlumno, MiAsistencia, SesionClase, AlumnoEnSesion, ResultadoRegistro } from '../models/asistencia.model';
 import { DatosInscripcion, Evento, EventoFormData, EventoInscrito } from '../models/evento.model';
 import { Examen, ExamenFormData, ExamenInscrito, SolicitudExamen, CalificacionExamen } from '../models/examen.model';
+import { Producto, ProductoFormData } from '../models/producto.model';
 
 export function mapRol(backendRol: string): RolUsuario {
   switch (backendRol) {
@@ -646,5 +647,29 @@ export function mapExamenToBackend(form: ExamenFormData): any {
     descripcion: form.descripcion.trim(),
     precio_inscripcion: form.precioInscripcion || 0,
     cupo_maximo: form.cupoMaximo,
+  };
+}
+
+export function mapProductoFromBackend(data: any): Producto {
+  return {
+    id: data.id,
+    nombre: data.nombre || '',
+    descripcion: data.descripcion || '',
+    precio: Number(data.precio) || 0,
+    stock: Number(data.stock) || 0,
+    imagen: data.imagen || '',
+    activo: data.activo !== false,
+    createdAt: data.created_at ? new Date(data.created_at) : undefined,
+    updatedAt: data.updated_at ? new Date(data.updated_at) : undefined,
+  };
+}
+
+export function mapProductoToBackend(form: ProductoFormData): any {
+  return {
+    nombre: form.nombre.trim(),
+    descripcion: form.descripcion.trim(),
+    precio: Number(form.precio),
+    stock: Number(form.stock),
+    activo: form.activo,
   };
 }

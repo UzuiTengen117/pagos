@@ -1,0 +1,15 @@
+@use '../pedidos-shared' as *;
+
+// El modal de confirmación se abre encima del detalle del pedido.
+.confirm-overlay {
+  z-index: 1100;
+}
+
+.delete-icon {
+  text-align: center;
+  margin-bottom: 1rem;
+
+  svg {
+    color: var(--danger-text);
+  }
+}

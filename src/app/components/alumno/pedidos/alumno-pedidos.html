@@ -1,0 +1,378 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h2>Mis Pedidos</h2>
+      <p class="page-subtitle">
+        Consulta el estado de tus pedidos de la tienda y completa los pagos en línea pendientes.
+      </p>
+    </div>
+
+    <a class="btn btn-secondary" routerLink="/tienda">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <path d="M16 10a4 4 0 0 1-8 0" />
+      </svg>
+      Ir a la tienda
+    </a>
+  </div>
+
+  <div class="stats-row">
+    <button
+      type="button"
+      class="stat-card"
+      [class.stat-activa]="filtroEstado() === 'pendiente'"
+      (click)="setFiltro('pendiente')"
+    >
+      <span class="stat-value stat-warning">{{ stats().pendientes }}</span>
+      <span class="stat-label">Pendientes</span>
+    </button>
+    <button
+      type="button"
+      class="stat-card"
+      [class.stat-activa]="filtroEstado() === 'preparacion'"
+      (click)="setFiltro('preparacion')"
+    >
+      <span class="stat-value stat-info">{{ stats().preparacion }}</span>
+      <span class="stat-label">En preparación</span>
+    </button>
+    <button
+      type="button"
+      class="stat-card"
+      [class.stat-activa]="filtroEstado() === 'entregado'"
+      (click)="setFiltro('entregado')"
+    >
+      <span class="stat-value stat-success">{{ stats().entregados }}</span>
+      <span class="stat-label">Entregados</span>
+    </button>
+    <div class="stat-card">
+      <span class="stat-value">${{ stats().totalComprado | number: '1.2-2' }}</span>
+      <span class="stat-label">Total en pedidos</span>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <div class="search-wrap">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input
+        type="search"
+        class="filter-input"
+        placeholder="Buscar por número de pedido..."
+        [ngModel]="busqueda()"
+        (ngModelChange)="setBusqueda($event)"
+      />
+    </div>
+
+    <div class="filtro-tabs">
+      <button
+        type="button"
+        class="tab"
+        [class.tab-activo]="filtroEstado() === 'todos'"
+        (click)="setFiltro('todos')"
+      >
+        Todos <span class="tab-count">{{ stats().total }}</span>
+      </button>
+      @for (estado of estados; track estado.valor) {
+        <button
+          type="button"
+          class="tab"
+          [class.tab-activo]="filtroEstado() === estado.valor"
+          (click)="setFiltro(estado.valor)"
+        >
+          {{ estado.etiqueta }} <span class="tab-count">{{ contarEstado(estado.valor) }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <div class="empty-state-card">Cargando tus pedidos...</div>
+  } @else if (errorCarga()) {
+    <div class="alert alert-error">
+      {{ errorCarga() }}
+      <button class="btn btn-secondary btn-sm" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (pedidos().length === 0) {
+    <div class="empty-state-card">
+      <h3>Todavía no tienes pedidos</h3>
+      <p>Cuando hagas un pedido desde la tienda aparecerá aquí.</p>
+      <a class="btn btn-primary" routerLink="/tienda">Ver productos</a>
+    </div>
+  } @else if (pedidosFiltrados().length === 0) {
+    <div class="empty-state-card">
+      <h3>No hay pedidos para mostrar</h3>
+      <p>Prueba con otro número de pedido o cambia el filtro de estado.</p>
+    </div>
+  } @else {
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>Fecha</th>
+            <th>Total</th>
+            <th>Pago</th>
+            <th>Estado</th>
+            <th class="col-acciones">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pedido of pedidosPagina(); track pedido.id) {
+            <tr>
+              <td data-label="Pedido">
+                <span class="pedido-id">#{{ pedido.id }}</span>
+              </td>
+              <td data-label="Fecha">
+                {{ pedido.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+              </td>
+              <td data-label="Total" class="precio-cell">${{ pedido.total | number: '1.2-2' }}</td>
+              <td data-label="Pago">
+                <span class="metodo-badge" [class.metodo-linea]="pedido.metodoPago === 'en_linea'">
+                  {{ etiquetaMetodo(pedido.metodoPago) }}
+                </span>
+                @if (pedido.metodoPago === 'en_linea') {
+                  <span class="pago-badge" [class]="'pago-' + pedido.pagoEstado">
+                    {{ etiquetaPago(pedido.pagoEstado) }}
+                  </span>
+                }
+              </td>
+              <td data-label="Estado">
+                <span class="estado-pedido" [class]="'estado-' + pedido.estado">
+                  {{ etiquetaEstado(pedido.estado) }}
+                </span>
+              </td>
+              <td class="actions" data-label="Acciones">
+                @if (puedePagar(pedido)) {
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    (click)="pagarEnLinea(pedido)"
+                    [disabled]="pagandoId() !== null"
+                  >
+                    {{ pagandoId() === pedido.id ? 'Redirigiendo...' : 'Pagar' }}
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="btn-icon btn-view"
+                  title="Ver detalle"
+                  [attr.aria-label]="'Ver detalle del pedido #' + pedido.id"
+                  (click)="abrirDetalle(pedido)"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginacion
+      [total]="pedidosFiltrados().length"
+      [pagina]="pagina()"
+      (cambiarPagina)="pagina.set($event)"
+    ></app-paginacion>
+  }
+</div>
+
+@if (showDetalle()) {
+  <div class="modal-overlay" (click)="cerrarDetalle()">
+    <div class="modal modal-lg" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Pedido #{{ pedidoDetalle()?.id ?? '' }}</h3>
+        <button
+          type="button"
+          class="btn-close"
+          (click)="cerrarDetalle()"
+          [disabled]="pagandoId() !== null"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        @if (cargandoDetalle()) {
+          <p class="detalle-cargando">Cargando pedido...</p>
+        } @else if (errorDetalle()) {
+          <div class="alert alert-error">{{ errorDetalle() }}</div>
+        } @else if (pedidoDetalle(); as detalle) {
+          <div class="detalle-grid">
+            <div class="detalle-campo">
+              <span class="detalle-label">Fecha</span>
+              <strong>{{ detalle.createdAt | date: 'dd/MM/yyyy HH:mm' }}</strong>
+            </div>
+            <div class="detalle-campo">
+              <span class="detalle-label">Estado</span>
+              <span class="estado-pedido" [class]="'estado-' + detalle.estado">
+                {{ etiquetaEstado(detalle.estado) }}
+              </span>
+            </div>
+            <div class="detalle-campo">
+              <span class="detalle-label">Método de pago</span>
+              <strong>{{ etiquetaMetodo(detalle.metodoPago) }}</strong>
+            </div>
+            @if (detalle.metodoPago === 'en_linea') {
+              <div class="detalle-campo">
+                <span class="detalle-label">Estado del pago</span>
+                <span class="pago-badge" [class]="'pago-' + detalle.pagoEstado">
+                  {{ etiquetaPago(detalle.pagoEstado) }}
+                </span>
+              </div>
+            }
+          </div>
+
+          @if (detalle.estado === 'cancelado') {
+            <div class="pago-aviso pago-aviso-cancelado">
+              <strong>Pedido cancelado</strong>
+              <p>
+                La academia canceló este pedido. Si tienes dudas, ponte en contacto con recepción.
+              </p>
+            </div>
+          } @else if (detalle.metodoPago === 'efectivo') {
+            <div class="pago-aviso pago-aviso-efectivo">
+              <strong>Pago en efectivo</strong>
+              <p>Paga al recoger tu pedido en la recepción de la academia.</p>
+            </div>
+          } @else if (detalle.pagoEstado === 'aprobado') {
+            <div class="pago-aviso pago-aviso-ok">
+              <strong>Pago aprobado</strong>
+              <p>Tu pago en línea se registró correctamente. La academia ya tiene tu pedido.</p>
+            </div>
+          } @else {
+            <div class="pago-aviso pago-aviso-pendiente">
+              <strong>
+                {{ detalle.pagoEstado === 'rechazado' ? 'Pago rechazado' : 'Pago pendiente' }}
+              </strong>
+              <p>
+                @if (detalle.pagoEstado === 'rechazado') {
+                  El intento de pago no se completó. Puedes reintentarlo con tarjeta desde
+                  MercadoPago.
+                } @else {
+                  Tu pedido está reservado, pero el pago en línea todavía no se completa.
+                }
+              </p>
+            </div>
+          }
+
+          @if (detalle.notas) {
+            <div class="detalle-notas">
+              <span class="detalle-label">Notas del pedido</span>
+              <p>{{ detalle.notas }}</p>
+            </div>
+          }
+
+          <h4 class="detalle-subtitulo">Productos</h4>
+          <div class="detalle-tabla-wrap">
+            <table class="detalle-table">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th class="num">Cantidad</th>
+                  <th class="num">Precio unitario</th>
+                  <th class="num">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (linea of detalle.detalles; track linea.id) {
+                  <tr>
+                    <td>{{ linea.nombre }}</td>
+                    <td class="num">{{ linea.cantidad }}</td>
+                    <td class="num">${{ linea.precioUnitario | number: '1.2-2' }}</td>
+                    <td class="num">
+                      ${{ linea.cantidad * linea.precioUnitario | number: '1.2-2' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="detalle-total">
+            <span>Total</span>
+            <strong>${{ detalle.total | number: '1.2-2' }} MXN</strong>
+          </div>
+        }
+      </div>
+
+      @if (pedidoDetalle(); as detalle) {
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="cerrarDetalle()"
+            [disabled]="pagandoId() !== null"
+          >
+            Cerrar
+          </button>
+
+          @if (puedePagar(detalle)) {
+            <button
+              type="button"
+              class="btn btn-primary"
+              (click)="pagarEnLinea(detalle)"
+              [disabled]="pagandoId() !== null"
+            >
+              @if (pagandoId() === detalle.id) {
+                Redirigiendo...
+              } @else if (detalle.pagoEstado === 'rechazado') {
+                Reintentar pago
+              } @else {
+                Pagar en línea
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

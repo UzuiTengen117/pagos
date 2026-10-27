@@ -1,0 +1,53 @@
+@use '../../pedidos/pedidos-shared' as *;
+
+.empty-state-card .btn {
+  margin-top: 1rem;
+}
+
+// Avisos de pago del detalle: explican que sigue despues de hacer el pedido.
+.pago-aviso {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  strong {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.85rem;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+}
+
+.pago-aviso-efectivo {
+  background: var(--bg-input);
+  border-color: var(--border-primary);
+  color: var(--text-secondary);
+
+  strong {
+    color: var(--text-primary);
+  }
+}
+
+.pago-aviso-pendiente {
+  background: var(--warning-bg);
+  border-color: var(--warning-light);
+  color: var(--warning-text);
+}
+
+.pago-aviso-ok {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.pago-aviso-cancelado {
+  background: var(--danger-bg);
+  border-color: var(--danger-light);
+  color: var(--danger-text);
+}
