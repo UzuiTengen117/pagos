@@ -6,5 +6,5 @@ export const environment = {
   // falla con 404/401 y parece un bug del frontend cuando el codigo esta bien.
   // Para probar contra el local hay que poner http://localhost:3000/api Y tener
   // DATABASE_URL en back-end_pagos/.env, o el login tira 500.
-  apiUrl: 'https://back-end-pagos-smoky.vercel.app/api',
+  apiUrl: 'http://localhost:3000/api',
 };
