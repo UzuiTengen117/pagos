@@ -14,7 +14,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 // binding `disabled` dentro de la misma pasada de deteccion de cambios.
 type ResultadoLogin =
   | { ok: true }
-  | { ok: false; status: number };
+  | { ok: false; status: number; message?: string };
 
 @Component({
   selector: 'app-login',
@@ -91,15 +91,19 @@ export class Login implements OnInit, OnDestroy {
     this.errorMsg.set('');
 
     this.authService.login({ username, password }).pipe(
-      timeout(5000),
+      timeout(8000),
       // Aca SOLO se transforma la respuesta. Ningun estado del componente se
       // toca dentro de catchError: si se tocara, el error se resolveria dos
       // veces. Todo ocurre en el subscribe, una sola vez.
       map((): ResultadoLogin => ({ ok: true })),
-      catchError((error) => of<ResultadoLogin>({
-        ok: false,
-        status: error instanceof HttpErrorResponse ? error.status : 0,
-      }))
+      catchError((error) => {
+        const status = error instanceof HttpErrorResponse ? error.status : 0;
+        const body = error instanceof HttpErrorResponse ? error.error : null;
+        const message =
+          (body && typeof body === 'object' && (body.detail || body.message || body.error)) ||
+          (typeof body === 'string' ? body : undefined);
+        return of<ResultadoLogin>({ ok: false, status, message });
+      })
     ).subscribe((resultado) => {
       this.loading.set(false);
 
@@ -113,16 +117,21 @@ export class Login implements OnInit, OnDestroy {
         return;
       }
 
-      // Un solo mensaje por fallo: el 401 es credenciales incorrectas y el
-      // timeout (status 0) tambien se reporta como credenciales incorrectas,
-      // que es lo que el usuario espera ver, no un error tecnico en consola.
       if (resultado.status === 429) {
         this.startCooldown(30);
         this.errorMsg.set('Demasiados intentos. Espera antes de intentar de nuevo.');
         return;
       }
 
-      this.errorMsg.set('Credenciales incorrectas');
+      // Errores de servidor/configuración: mostrar el mensaje real para poder diagnosticar.
+      if (resultado.status >= 500 || resultado.status === 0) {
+        this.errorMsg.set(
+          resultado.message || 'No se pudo conectar con el servidor. Verifica que el backend esté corriendo.'
+        );
+        return;
+      }
+
+      this.errorMsg.set(resultado.message || 'Credenciales incorrectas');
     });
   }
 
